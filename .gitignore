@@ -1,0 +1,27 @@
+# Data (contains identifiable subject-level neuropathology/genetic data --
+# never commit real data to this repo; see README.md "Data" section)
+data/*/*.xlsx
+data/*/*.xls
+data/*/*.csv
+
+# Generated outputs (regenerate by running the pipeline)
+outputs/**/*.png
+outputs/**/*.csv
+outputs/**/*.npy
+outputs/**/*.pt
+outputs/**/*.json
+outputs/**/*.txt
+!outputs/**/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
