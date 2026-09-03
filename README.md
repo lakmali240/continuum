@@ -8,9 +8,6 @@ neuropathology, fit independently on two non-overlapping autopsy cohorts
 validated through cross-cohort trajectory correspondence and model-blind
 genetic association.
 
-This README documents how the pieces fit together. Section references
-below (e.g. *"Constraining Unsupported Trajectory Tails"*) refer to
-sections of the dissertation chapter.
 
 ## Pipeline overview
 
