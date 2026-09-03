@@ -84,32 +84,6 @@ each full training run (Section "Model Configuration and Training
 Details": 5,000 epochs, full-batch AdamW) is small enough to run on CPU in
 a reasonable time for cohorts of this size (NEW n=259, OLD n=226).
 
-### Regenerating `environment.yml` / `requirements.txt` from your own conda env
-
-If you already have a working environment (e.g. an existing conda env
-used for prior runs of this pipeline), regenerate both files from it
-directly rather than trusting whatever is currently committed:
-
-```bash
-conda activate /path/to/your/conda/env
-
-# Full, exact snapshot -- the authoritative one for reproducing a specific
-# past run. Captures the Python version and the CUDA/cuDNN build of
-# PyTorch, which pip freeze alone cannot.
-conda env export > environment.yml
-
-# Lighter pip-only pin, for portability off conda
-pip freeze | grep -iE "^(numpy|pandas|scipy|statsmodels|scikit-learn|joblib|torch|matplotlib|seaborn|umap-learn|openpyxl)==" > requirements.txt
-
-# Record the exact CUDA/cuDNN build actually used -- worth pasting into
-# this README's Reproducibility section, since it can shift training
-# numerics even with a fixed seed
-python -c "import torch; print('torch', torch.__version__, '| CUDA', torch.version.cuda, '| cuDNN', torch.backends.cudnn.version())"
-```
-
-Commit both files. If they ever disagree, `environment.yml` is the one to
-trust -- it's the more complete snapshot.
-
 ## Model architecture, in brief
 
 `continuum_train_new_cohort.py` / `continuum_train_old_cohort.py` define
