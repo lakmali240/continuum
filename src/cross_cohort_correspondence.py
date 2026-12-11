@@ -9,27 +9,27 @@ procedures in the original (not UMAP-reduced) biomarker space.
 
 Pipeline stage
 --------------
-Implements cross-cohort subtype correspondence using harmonized UMAP
-and quantitative matching in the original biomarker space.
-The resulting figures and tables summarize the correspondence between
-independently fitted models. Because the NEW and OLD cohorts use
+Implements model-blind statistical validation through
+cross-system subtype correspondence via harmonized UMAP
+and produces the figures and table for model selection and
+cross-cohort subtype correspondence. Because the NEW and OLD cohorts use
 different measurement protocols (digital density vs. manual count),
 subtypes cannot be matched by label index, and raw values are not directly
 comparable; this script establishes the correspondence used by every other
 downstream script (`snp_hypothesis_validation.py` in particular) and by
-the cross-cohort trajectory-shape comparison.
+the trajectory-shape comparison.
 
 Reproducibility note
 ---------------------
-By default, `NEW_DIR` and `OLD_DIR` point to the standard output
-directories of the two cohort-specific training scripts. Earlier runs
-may have included additional stage-assignment post-processing (a
-"restage fix" step), which is not included in this repository.
-The results directories can be overridden via environment variables.
-If using direct, unmodified training outputs, the correspondence
-may differ from results based on post-processed assignments.
-For exact reproduction of an earlier run, verify that the same
-stage-assignment post-processing and input results are used.
+This script's default `NEW_DIR` / `OLD_DIR` point at result directories
+whose names indicate additional post-processing beyond a plain run of
+`continuum_train_new_cohort.py` / `continuum_train_old_cohort.py` (a
+"restage fix" step). That post-processing script was not included among
+the files this repository was assembled from. If your own `NEW_DIR` /
+`OLD_DIR` are the direct, unmodified outputs of the two training scripts,
+results should be qualitatively similar but may not match a previously
+published run exactly; track down and add the restage-fix step if exact
+reproduction matters to you.
 
 Outputs
 -------
@@ -446,8 +446,8 @@ def build_matches(mats: Dict[str, pd.DataFrame]):
     """Derive best-match pairs from the composite similarity matrix: each
     subtype's single best partner in the other cohort, whether that pair
     is mutual (reciprocal best match), and the Hungarian-optimal one-to-
-    one assignment maximizing total similarity across all subtypes
-    in the composite similarity matrix."""
+    one assignment maximizing total similarity across all subtypes.
+    """
     score = mats["composite_similarity"]
     values = score.to_numpy()
 
@@ -1740,4 +1740,5 @@ if __name__ == "__main__":
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", category=FutureWarning)
         main()
+
 
