@@ -11,8 +11,8 @@ script.
 Pipeline stage
 --------------
 Produces the OLD-cohort companion figure to the discovery-cohort
-frontal/occipital scatter plot (dissertation Section "Independent
-Pathology-Defined Validation of the Frontal/Occipital Signature"),
+frontal/occipital scatter plot (independent pathology-defined
+validation of the frontal/occipital signature),
 drawn in the same visual convention (colors, marker shapes, axis
 geometry) as the NEW-cohort figure so the two are directly comparable
 side by side.
