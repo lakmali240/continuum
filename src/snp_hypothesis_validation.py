@@ -3,9 +3,9 @@
 snp_hypothesis_validation.py
 
 Confirmatory testing of the fixed 8-hypothesis cross-cohort genetic family
-(dissertation Section "Model-Blind Genetic Association: Hypothesis
-Selection and Confirmatory Testing" and Section "Cross-Cohort Genetic
-Reproducibility"). This script does not select hypotheses -- it tests a
+using model-blind genetic association, hypothesis selection and
+confirmatory testing, and cross-cohort genetic reproducibility analysis.
+This script does not select hypotheses -- it tests a
 pre-specified family, unchanged, against both cohorts independently.
 
 Pipeline stage
@@ -14,7 +14,7 @@ Consumes the `subject_results_full.csv` outputs of
 `continuum_train_new_cohort.py` and `continuum_train_old_cohort.py` (via
 `NEW_BASE_DIR` / `OLD_BASE_DIR` below) together with the subtype
 correspondence established by `cross_cohort_correspondence.py`, and
-produces the confirmatory statistics behind the chapter's cross-cohort
+produces the confirmatory statistics behind the cross-cohort
 hypothesis table.
 
 This script tests the following FIXED family of 8 cross-system hypotheses.
@@ -81,9 +81,9 @@ IMPORTANT INTERPRETATION
 If these hypotheses were selected after inspecting SNP results in both
 cohorts, the resulting p/q-values are retrospective/exploratory and should
 not be called independent confirmatory replication. Keep all 8 hypotheses
-in the family, including non-significant ones. The dissertation's own
-selection procedure (Section "Heatmap-driven hypothesis selection and
-confirmatory testing") forms this family from candidates independently
+in the family, including non-significant ones. The heatmap-driven
+hypothesis selection procedure used in this analysis
+forms this family from candidates independently
 top-three-ranked in *both* cohorts' own exploratory heatmaps before this
 confirmatory step runs -- see `OLD_WAS_UNSEEN_WHEN_HYPOTHESES_WERE_FROZEN`
 below for how this script records that provenance.
