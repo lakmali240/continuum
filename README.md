@@ -21,6 +21,12 @@ Lakmali Nadeesha Kumari Rathukohe Mudiyanselage, Jiangyue Zhu, Yuriko Katsumata,
 
 This repository provides the model implementation, cohort-specific training pipelines, cross-cohort correspondence analysis, and downstream genetic association and validation procedures accompanying the study.
 
+## Model overview
+
+![CONTINUUM model architecture showing the biomarker matrix, inference network, latent subtype and continuous disease stage, trajectory network, and training objective](overview.png)
+
+*Overview of the CONTINUUM framework for joint subtype-and-stage inference from regional Aβ and NFT measurements.*
+
 ## Pipeline overview
 
 Run the scripts in the order shown below. The NEW and OLD cohort models are trained independently. The cross-cohort correspondence analysis and subsequent genetic validation use the outputs of these training runs.
@@ -180,6 +186,7 @@ continuum/
 ├── outputs/                    # Generated results (not committed)
 ├── requirements.txt           # Pinned Python dependencies
 ├── environment.yml             # Original Conda environment snapshot
+├── overview.png                # Model architecture overview
 ├── .gitignore
 └── README.md
 ```
@@ -228,4 +235,4 @@ If you use CONTINUUM or the associated analysis code in your research, please ci
 
 ## Contact
 
-For questions about the CONTINUUM framework, implementation, or reproducibility, please contact Lakmali Nadeesha Kumari R.M through the [GitHub repository](https://github.com/lakmali240/continuum).
+For questions about the CONTINUUM framework, implementation, or reproducibility, please contact Lakmali Nadeesha Kumari Rathukohe Mudiyanselage through the [GitHub repository](https://github.com/lakmali240/continuum).
