@@ -8,9 +8,9 @@ versus subtype S5 (frontal-tau dominant).
 
 Pipeline stage
 --------------
-This is the *first* step of the chapter's frontal/occipital validation
-pathway (dissertation Section "Independent Pathology-Defined Validation
-of the Frontal/Occipital Signature"). It runs entirely within the NEW
+This is the *first* step of the frontal/occipital validation
+pathway (independent pathology-defined validation of the
+frontal/occipital signature). It runs entirely within the NEW
 (discovery) cohort and never looks at OLD-cohort data:
 
     1. Every informative SNP is tested S4-vs-S5 (mean dosage difference,
