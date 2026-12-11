@@ -10,8 +10,8 @@ machinery with CONTINUUM.
 Pipeline stage
 --------------
 This is the second, confirmatory step of the frontal/occipital validation
-pathway (dissertation Section "Independent Pathology-Defined Validation of
-the Frontal/Occipital Signature"). No OLD-cohort CONTINUUM subtype label is
+pathway (independent pathology-defined validation of
+the frontal/occipital signature). No OLD-cohort CONTINUUM subtype label is
 used anywhere in this script:
 
     1. OLD subjects are filtered to an ADNC-enriched subgroup (CERAD B/C
