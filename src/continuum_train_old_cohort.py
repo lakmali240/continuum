@@ -12,11 +12,11 @@ This script is an independent computational port of
 `continuum_train_new_cohort.py`: identical model architecture, training
 recipe, normalization strategy, subtype-selection procedure, and post-hoc
 tests, applied here to the OLD cohort's manual-count neuropathology data.
-Per dissertation Section "Cohorts", the two fits start from fresh
+The two cohort-specific fits start from fresh
 initializations and are trained on fully disjoint subjects -- nothing
 learned on NEW is transferred to OLD. See that script's docstring for a
 full description of the model and the trajectory-tail regularization
-(Section "Constraining Unsupported Trajectory Tails"); this docstring
+used to constrain unsupported trajectory tails; this docstring
 covers only what differs for the OLD cohort.
 
 OLD-cohort-specific data handling
@@ -27,13 +27,13 @@ measures. Section 1 below maps the OLD source columns onto the same 14
 canonical biomarker column names used by the NEW pipeline (amyloid channel
 = manual neuritic-plaque counts `A_*NP`; NFT channel = manual NFT counts
 `A_*NFT`); diffuse-plaque columns (`A_*DP`) are not used. From that point
-on, the computational pipeline is byte-for-byte the same code as the NEW
+on, the computational pipeline follows the same methodology as the NEW
 script.
 
 Reproducibility note
 ---------------------
 As with the NEW-cohort script, `LAMBDA_COV` below defaults to the value
-used during development of the tail-shrinkage penalty. The dissertation's
+used during development of the tail-shrinkage penalty. The previously
 reported configuration uses `LAMBDA_COV = 0.05`; see
 `continuum_train_new_cohort.py`'s docstring for the full discussion.
 
@@ -107,7 +107,7 @@ OUTPUT_DIR = os.environ.get(
 )
 
 # ── Model / training hyperparameters -- identical to the NEW-cohort script
-#    (Section "Model Configuration and Training Details") ────────────────
+#    Shared model and training configuration
 K_CV_MAX    = 12
 K_RANGE     = list(range(1, K_CV_MAX + 1))
 N_KNOTS     = 20
@@ -123,15 +123,15 @@ CV_EPOCHS   = 800
 CV_PHI_SAMP = 3
 AGE_CORRECT = True
 
-# ── Trajectory-tail regularization (Section "Constraining Unsupported
-#    Trajectory Tails") -- identical settings to the NEW-cohort script ───
+# ── Trajectory-tail regularization ──────────────────────────────────────
+#    Identical settings to the NEW-cohort script
 INC_BIAS        = 0.0   # pre-softplus negative bias; NOT ADOPTED in the
-                         # dissertation's final model, kept at 0.0 (disabled)
+                         # final model, kept at 0.0 (disabled)
 INC_SCALE       = 0.3   # softplus scale for trajectory increments
 TRAJ_WD         = 0.0   # weight decay on trajectory-network parameters
 LAMBDA_COV      = 0.02  # coverage-weighted shrinkage strength (see the
                          # NEW-cohort script's docstring for the
-                         # dissertation's reported value)
+                         # previously reported value)
 COV_SIGMA_KNOTS = 1.5   # coverage kernel width, in knot units
 
 # ── Section 25 (soft-assignment observed vs predicted) ────────────────────
@@ -272,7 +272,7 @@ print(f"\n{df_complete['lastclindx'].value_counts(dropna=False).to_string()}")
 #   location : control-subject MEDIAN (age-corrected)
 #   scale    : full-cohort SD, floored at a fraction of the median SD
 #   floor    : SOFT_FLOOR (currently 0.0 -- a HARD floor; see the module
-#              docstring's "Known limitation" note)
+#              NEW-cohort script for the hard-floor limitation)
 #   ceiling  : symmetric per-marker winsorization at one common percentile
 print(f"\n{elapsed()} SECTION 2: Robust control-anchored normalization")
 
@@ -343,14 +343,14 @@ class TrajectoryNetwork(nn.Module):
     only rise or plateau as stage phi increases), cumulatively summed and
     passed through a sigmoid so every curve stays in (0, 1). The value at
     an arbitrary phi is linear interpolation between the two bracketing
-    knots. See dissertation Section "Trajectory Network", Eq. for the
-    knot construction.
+    knots. The knot construction is implemented in the
+    `_knots` method below.
 
     `INC_BIAS` shifts the pre-softplus increment argument. A negative bias
     makes an *untrained* knot's default increment small rather than a
     substantial fixed positive step, which matters for the tail-artifact
     fix described in the module docstring; it defaults to 0.0 (disabled)
-    to match the dissertation's adopted configuration.
+    to match the adopted model configuration.
     """
     def __init__(self, n_bio, k_max, n_knots):
         super().__init__()
@@ -398,8 +398,8 @@ class TrajectoryNetwork(nn.Module):
 class InferenceNetwork(nn.Module):
     """Shared encoder mapping a subject's biomarker vector to an approximate
     posterior over subtype (categorical, via softmax logits) and, per
-    candidate subtype, a Beta posterior over stage phi. See dissertation
-    Section "Inference Network": a two-hidden-layer MLP backbone (ELU +
+    candidate subtype, a Beta posterior over stage phi. The encoder uses
+    a two-hidden-layer MLP backbone (ELU +
     LayerNorm) feeds a subtype-logit head and per-subtype Beta shape-
     parameter heads (shifted softplus keeps alpha, beta bounded away from
     zero near phi = 0, 1).
@@ -425,7 +425,7 @@ class InferenceNetwork(nn.Module):
 def knot_coverage(phi_samp, w, n_knots, sigma_knots=COV_SIGMA_KNOTS):
     """Soft posterior stage-mass coverage over the `n_knots` trajectory
     knots for one subtype, used by the coverage-weighted shrinkage penalty
-    (dissertation Section "Constraining Unsupported Trajectory Tails").
+    that constrains unsupported trajectory tails.
 
     A Gaussian-smoothed histogram of a subtype's posterior stage samples,
     weighted by each subject's subtype responsibility. This score is
@@ -454,8 +454,8 @@ def knot_coverage(phi_samp, w, n_knots, sigma_knots=COV_SIGMA_KNOTS):
 class CONTINUUM(nn.Module):
     """Full model: amortized joint inference over subtype and stage, plus
     the per-subtype trajectory generator. The subtype prior is a fixed
-    uniform distribution p(z=k) = 1/K (dissertation Section "Inference
-    Network"); no covariate network of any kind feeds the prior or the
+    uniform distribution p(z=k) = 1/K. No covariate network feeds
+    the prior or the
     encoder, so every post-hoc genetic/clinical association reported later
     in this script is model-blind by construction.
     """
@@ -467,10 +467,10 @@ class CONTINUUM(nn.Module):
 
     def compute_elbo(self, x, kl_w=1.0):
         """Per-batch training loss: negative ELBO (marginalized over subtype,
-        dissertation Eq. "ELBO") plus diversity, entropy, and coverage-
-        shrinkage regularization terms (Eq. "loss"). `kl_w` anneals the two
-        KL terms from 0 to 1 over the warm-up period (Section "Training and
-        Inference")."""
+        using the categorical posterior) plus diversity, entropy, and coverage-
+        shrinkage regularization terms. `kl_w` anneals the two
+        KL terms from 0 to 1 over the warm-up period
+        during training."""
         B  = x.shape[0]; ns = self.n_phi_samp; K = self.k_max
         zl, pa, pb = self.inf(x)
         qz  = F.softmax(zl, -1)
@@ -537,8 +537,8 @@ class CONTINUUM(nn.Module):
     def stage_subjects(self, x):
         """Hard subtype/stage assignment for each subject: subtype = mode of
         q(z|x); stage = mean of the selected subtype's Beta posterior, with
-        a 90% credible interval from the Beta quantiles (dissertation
-        Section "Training and Inference")."""
+        a 90% credible interval from the 5th and 95th percentiles
+        of that Beta posterior."""
         self.eval()
         zl, pa, pb = self.inf(x)
         qz        = F.softmax(zl, -1)
